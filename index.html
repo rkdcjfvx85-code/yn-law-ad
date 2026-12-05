@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>YN 변호사 사무실</title>
+  <style>
+    :root {
+      --bg: #000;
+      --fg: #fff;
+      --accent: #ff4d4f;
+      --dim: rgba(0, 0, 0, .55);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+    }
+    /* 세로 영상(9:16)을 화면에 꽉 차게, PC에서는 가운데 세로 프레임으로 */
+    .frame {
+      position: relative;
+      height: 100%;
+      width: 100%;
+      max-width: calc(100vh * 9 / 16);
+      max-width: calc(100dvh * 9 / 16);
+      overflow: hidden;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      background: var(--bg);
+    }
+
+    /* 진행 바 */
+    .progress {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, .25);
+      z-index: 3;
+    }
+    .progress > i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: var(--fg);
+    }
+
+    /* 소리 켜기 버튼 */
+    .sound {
+      position: absolute;
+      top: calc(16px + env(safe-area-inset-top));
+      right: 16px;
+      z-index: 3;
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--fg);
+      background: var(--dim);
+      cursor: pointer;
+    }
+
+    /* 자동재생이 막혔을 때 재생 버튼 */
+    .play {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: var(--dim);
+      border: 0;
+      cursor: pointer;
+    }
+    .play.show { display: flex; }
+    .play span {
+      width: 84px; height: 84px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .9);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .play span::after {
+      content: "";
+      margin-left: 6px;
+      border-left: 26px solid #000;
+      border-top: 16px solid transparent;
+      border-bottom: 16px solid transparent;
+    }
+
+    /* 영상 종료 후 터치 안내 */
+    .end {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 14px;
+      padding: 0 16px calc(64px + env(safe-area-inset-bottom));
+      background: linear-gradient(to bottom, rgba(0,0,0,0) 40%, rgba(0,0,0,.75));
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .4s ease;
+      cursor: pointer;
+    }
+    .end.show { opacity: 1; pointer-events: auto; }
+    .end .cta {
+      padding: 16px 32px;
+      border-radius: 999px;
+      background: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+    .end .hint {
+      font-size: 14px;
+      opacity: .85;
+    }
+    .end .office {
+      font-size: 13px;
+      opacity: .7;
+    }
+    .end .replay {
+      position: absolute;
+      top: calc(16px + env(safe-area-inset-top));
+      left: 16px;
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 14px;
+      color: var(--fg);
+      background: var(--dim);
+      cursor: pointer;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .end .cta { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+      <video id="ad" src="video/ad.mp4" autoplay muted playsinline webkit-playsinline preload="auto"></video>
+
+      <div class="progress"><i id="bar"></i></div>
+      <button class="sound" id="sound" type="button">🔇 소리 켜기</button>
+      <button class="play" id="play" type="button" aria-label="재생"><span></span></button>
+
+      <div class="end" id="end" role="link" tabindex="0" aria-label="자세히 보기">
+        <button class="replay" id="replay" type="button">↻ 다시 보기</button>
+        <div class="cta">무료 상담 신청하기 →</div>
+        <div class="hint">화면을 터치하면 이동합니다</div>
+        <div class="office">YN 변호사 사무실 · 010-2705-8559</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ▼ 영상이 끝난 뒤 터치하면 이동할 주소 (외부 주소로 바꿔도 됩니다)
+    const LANDING_URL = 'landing.html';
+
+    const video = document.getElementById('ad');
+    const bar = document.getElementById('bar');
+    const soundBtn = document.getElementById('sound');
+    const playBtn = document.getElementById('play');
+    const endLayer = document.getElementById('end');
+    const replayBtn = document.getElementById('replay');
+
+    // 광고 유입 파라미터(utm 등)를 랜딩페이지로 그대로 넘김
+    function goLanding() {
+      const target = new URL(LANDING_URL, location.href);
+      new URLSearchParams(location.search).forEach((v, k) => {
+        if (!target.searchParams.has(k)) target.searchParams.set(k, v);
+      });
+      location.href = target.toString();
+    }
+
+    function setSoundLabel() {
+      soundBtn.textContent = video.muted ? '🔇 소리 켜기' : '🔊 소리 끄기';
+    }
+
+    // 자동재생 시도 (브라우저 정책상 음소거 상태로만 자동재생 가능)
+    video.play().catch(() => playBtn.classList.add('show'));
+
+    playBtn.addEventListener('click', () => {
+      playBtn.classList.remove('show');
+      video.play();
+    });
+
+    soundBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      video.muted = !video.muted;
+      setSoundLabel();
+    });
+
+    // 영상 재생 중 화면 터치 → 소리 켜기
+    video.addEventListener('click', () => {
+      if (video.muted) {
+        video.muted = false;
+        setSoundLabel();
+      }
+    });
+
+    video.addEventListener('timeupdate', () => {
+      if (video.duration) bar.style.width = (video.currentTime / video.duration * 100) + '%';
+    });
+
+    // 영상 종료 → 터치 안내 표시
+    video.addEventListener('ended', () => {
+      bar.style.width = '100%';
+      soundBtn.style.display = 'none';
+      endLayer.classList.add('show');
+    });
+
+    // 종료 화면 어디든 터치 → 랜딩페이지 이동
+    endLayer.addEventListener('click', goLanding);
+    endLayer.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') goLanding();
+    });
+
+    replayBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      endLayer.classList.remove('show');
+      soundBtn.style.display = '';
+      video.currentTime = 0;
+      video.play();
+    });
+
+    // 영상을 재생할 수 없는 브라우저(코덱 미지원 등) → 바로 터치 안내 표시
+    video.addEventListener('error', () => {
+      soundBtn.style.display = 'none';
+      endLayer.classList.add('show');
+    });
+  </script>
+</body>
+</html>

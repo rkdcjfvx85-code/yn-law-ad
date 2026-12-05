@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>YN 변호사 사무실 | 채무조정 무료 상담</title>
+  <style>
+    :root {
+      --bg: #0b1a36;
+      --bg-2: #10244a;
+      --card: #142b57;
+      --fg: #ffffff;
+      --muted: #a9b8d6;
+      --line: #23407a;
+      --accent: #5ab4ff;
+      --accent-ink: #0b1a36;
+      --error: #ff7b7b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: linear-gradient(180deg, var(--bg-2), var(--bg) 40%);
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      line-height: 1.6;
+      word-break: keep-all;
+    }
+    main {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 56px 16px calc(110px + env(safe-area-inset-bottom));
+    }
+
+    /* 상단 */
+    .hero { text-align: center; padding-bottom: 40px; }
+    .hero .icon { font-size: 40px; color: var(--accent); }
+    .hero .brand { font-size: 14px; font-weight: 700; letter-spacing: .08em; color: var(--muted); margin-top: 4px; }
+    .hero h1 { font-size: 28px; line-height: 1.35; margin: 12px 0; }
+    .hero h1 em { font-style: normal; color: var(--accent); }
+    .hero p { color: var(--muted); }
+
+    /* 혜택 */
+    .points { display: grid; gap: 12px; }
+    .point {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .point .label { color: var(--muted); font-size: 14px; }
+    .point .big { font-size: 26px; font-weight: 800; color: var(--accent); line-height: 1.3; }
+    .point .note { color: var(--muted); font-size: 12px; margin-top: 6px; }
+
+    /* 신청서 */
+    .form-wrap {
+      margin-top: 40px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 24px 20px;
+      scroll-margin-top: 16px;
+    }
+    .form-wrap h2 { font-size: 22px; margin-bottom: 4px; }
+    .form-wrap > p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+    .field { margin-bottom: 16px; }
+    .field label, .field .legend {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .req { color: var(--accent); }
+    input[type=text], input[type=tel], select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 16px; /* iOS 확대 방지 */
+      color: var(--fg);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    textarea { min-height: 96px; resize: vertical; }
+    .consent {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .check { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+    .check input { width: 20px; height: 20px; accent-color: var(--accent); }
+    .submit {
+      width: 100%;
+      margin-top: 20px;
+      padding: 16px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent-ink);
+      background: var(--accent);
+      border: 0;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .submit:disabled { opacity: .6; cursor: wait; }
+    .msg { margin-top: 12px; font-size: 14px; min-height: 1.6em; }
+    .msg.error { color: var(--error); }
+
+    .done { text-align: center; padding: 24px 0; }
+    .done .icon { font-size: 48px; }
+    .done h2 { margin: 8px 0; }
+    .done p { color: var(--muted); }
+
+    .disclaimer {
+      margin-top: 32px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* 신청 완료 팝업 */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, .6);
+    }
+    .modal.show { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 28px 20px 20px;
+      text-align: center;
+      animation: pop .2s ease-out;
+    }
+    .modal-box .icon { font-size: 44px; }
+    .modal-box h2 { font-size: 20px; margin: 8px 0; }
+    .modal-box p { color: var(--muted); font-size: 15px; }
+    .modal-box p strong { color: var(--fg); }
+    .modal-box button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent-ink);
+      background: var(--accent);
+      border: 0;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    @keyframes pop { from { transform: scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+
+    /* 하단 고정 버튼 */
+    .sticky {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      background: rgba(11, 26, 54, .92);
+      border-top: 1px solid var(--line);
+      transition: transform .25s ease;
+    }
+    .sticky.hide { transform: translateY(110%); }
+    .sticky-row {
+      display: flex;
+      gap: 8px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    .sticky a.call {
+      flex: 0 0 auto;
+      padding: 16px 14px;
+      background: transparent;
+      color: var(--fg);
+      border: 1px solid var(--accent);
+      font-size: 16px;
+    }
+    .office {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      text-align: center;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .office strong { color: var(--fg); font-size: 16px; }
+    .office a { color: var(--accent); font-weight: 700; text-decoration: none; }
+    .sticky a {
+      display: block;
+      flex: 1;
+      text-align: center;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 18px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div class="icon" aria-hidden="true">⚖</div>
+      <div class="brand">YN 변호사 사무실</div>
+      <h1>혼자 고민하던 채무,<br><em>도산전문 변호사와</em><br>상담하세요</h1>
+      <p>채무조정, 어디서 하느냐가 결과를 바꿉니다.<br>내 상황에 맞는 해결 방향을 확인하세요.</p>
+    </section>
+
+    <section class="points" aria-label="주요 내용">
+      <div class="point">
+        <div class="label">당장의 납입 부담</div>
+        <div class="big">5~6개월 납입 유예</div>
+        <div class="note">사건 진행 상황에 따라 적용 여부·기간이 달라질 수 있습니다.</div>
+      </div>
+      <div class="point">
+        <div class="label">원금</div>
+        <div class="big">최대 90% 탕감</div>
+        <div class="note">최대 감면 수준이며, 소득·재산·채무 등 개인별 조건에 따라 달라집니다.</div>
+      </div>
+      <div class="point">
+        <div class="label">계속되는 독촉과 추심</div>
+        <div class="big">채권추심 중지</div>
+        <div class="note">법원의 금지·중지명령 등 적용 요건과 결정에 따릅니다.</div>
+      </div>
+    </section>
+
+    <section class="form-wrap" id="apply">
+      <div id="formArea">
+        <h2>무료 상담 신청</h2>
+        <p>남겨주신 연락처로 상담 일정을 안내해 드립니다.</p>
+
+        <form id="form" novalidate>
+          <div class="field">
+            <label for="name">이름 <span class="req">*</span></label>
+            <input id="name" name="name" type="text" maxlength="50" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="phone">연락처 <span class="req">*</span></label>
+            <input id="phone" name="phone" type="tel" inputmode="numeric" placeholder="010-1234-5678" autocomplete="tel" required>
+          </div>
+          <div class="field">
+            <label for="practice_area">원하시는 상담 <span class="req">*</span></label>
+            <select id="practice_area" name="practice_area" required>
+              <option value="">선택해 주세요</option>
+              <option>개인회생</option>
+              <option>개인파산</option>
+              <option>채무조정</option>
+              <option>잘 모르겠음</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="debt_amount">총 채무 금액 <span class="req">*</span></label>
+            <select id="debt_amount" name="debt_amount" required>
+              <option value="">선택해 주세요</option>
+              <option>3천만원 미만</option>
+              <option>3천만원~5천만원</option>
+              <option>5천만원~1억원</option>
+              <option>1억원~3억원</option>
+              <option>3억원 이상</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <span class="legend">개인정보 수집·이용 동의 <span class="req">*</span></span>
+            <div class="consent">
+              · 수집 항목: 이름, 연락처, 상담 분야, 채무 금액<br>
+              · 이용 목적: 상담 신청 접수 및 상담 안내 연락<br>
+              · 보유 기간: 상담 종료 후 1년 (관계 법령에 따라 보존이 필요한 경우 해당 기간)<br>
+              · 동의를 거부할 수 있으나, 거부 시 상담 신청이 제한됩니다.
+            </div>
+            <label class="check"><input id="privacy" type="checkbox" required> 위 내용에 동의합니다</label>
+          </div>
+
+          <button class="submit" id="submit" type="submit">무료 상담 신청하기</button>
+          <div class="msg" id="msg" role="alert"></div>
+        </form>
+      </div>
+    </section>
+
+    <p class="disclaimer">진행 가능 여부와 결과는 개인별 사정 및 법원 판단에 따라 달라집니다.</p>
+
+    <footer class="office">
+      <strong>YN 변호사 사무실</strong><br>
+      상담 전화 <a href="tel:01027058559">010-2705-8559</a>
+    </footer>
+  </main>
+
+  <div class="sticky" id="sticky">
+    <div class="sticky-row">
+      <a class="call" href="tel:01027058559">📞 전화 상담</a>
+      <a href="#apply">무료 상담 신청하기 →</a>
+    </div>
+  </div>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="icon" aria-hidden="true">✅</div>
+      <h2 id="modalTitle">법률상담신청 완료되었습니다</h2>
+      <p>잠시 후 변호사 사무실에서 연락드릴 예정입니다.<br><strong>전화 꼭 받아주시길 부탁드립니다.</strong></p>
+      <button type="button" id="modalClose">확인</button>
+    </div>
+  </div>
+
+  <script>
+    const modal = document.getElementById('modal');
+    const modalClose = document.getElementById('modalClose');
+    function openModal() {
+      modal.classList.add('show');
+      sticky.classList.add('hide');
+      modalClose.focus();
+    }
+    function closeModal() { modal.classList.remove('show'); }
+    modalClose.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+    // Supabase 연결 정보 (공개용 키: 신청서 저장만 가능, 조회 불가)
+    const SUPABASE_URL = 'https://vhcvlnertybvbrxmgbac.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_hDLUyoSohrq3gvsY2ukt4A_JD_h7151';
+
+    const form = document.getElementById('form');
+    const msg = document.getElementById('msg');
+    const submitBtn = document.getElementById('submit');
+    const sticky = document.getElementById('sticky');
+    const phoneInput = document.getElementById('phone');
+
+    // 신청서가 화면에 보이면 하단 고정 버튼 숨김
+    new IntersectionObserver(([e]) => sticky.classList.toggle('hide', e.isIntersecting))
+      .observe(document.getElementById('apply'));
+
+    // 연락처 자동 하이픈
+    phoneInput.addEventListener('input', () => {
+      const d = phoneInput.value.replace(/\D/g, '').slice(0, 11);
+      phoneInput.value = d.length < 4 ? d
+        : d.length < 8 ? `${d.slice(0, 3)}-${d.slice(3)}`
+        : `${d.slice(0, 3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}`;
+    });
+
+    function showError(text, el) {
+      msg.className = 'msg error';
+      msg.textContent = text;
+      if (el) el.focus();
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const v = (id) => document.getElementById(id).value.trim();
+
+      if (!v('name')) return showError('이름을 입력해 주세요.', form.name);
+      if (!/^0[0-9]{1,2}-?[0-9]{3,4}-?[0-9]{4}$/.test(v('phone'))) return showError('연락처를 정확히 입력해 주세요.', phoneInput);
+      if (!v('practice_area')) return showError('원하시는 상담을 선택해 주세요.', form.practice_area);
+      if (!v('debt_amount')) return showError('총 채무 금액을 선택해 주세요.', form.debt_amount);
+      if (!document.getElementById('privacy').checked) return showError('개인정보 수집·이용에 동의해 주세요.', document.getElementById('privacy'));
+
+      const row = {
+        name: v('name'),
+        phone: v('phone'),
+        practice_area: v('practice_area'),
+        debt_amount: v('debt_amount'),
+        privacy_agreed: true,
+        status: '접수'
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = '전송 중…';
+      msg.className = 'msg';
+      msg.textContent = '';
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/consultations`, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify(row)
+        });
+        if (!res.ok) throw new Error(res.status + ' ' + await res.text());
+
+        document.getElementById('formArea').innerHTML =
+          '<div class="done"><div class="icon">✅</div><h2>법률상담신청 완료되었습니다</h2>' +
+          '<p>잠시 후 변호사 사무실에서 연락드릴 예정입니다.<br>전화 꼭 받아주시길 부탁드립니다.</p></div>';
+        openModal();
+      } catch (err) {
+        console.error(err);
+        showError('전송에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = '무료 상담 신청하기';
+      }
+    });
+  </script>
+</body>
+</html>
